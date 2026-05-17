@@ -37,21 +37,43 @@ class bq_loader:
     def upload_dataframe(self, df: pd.DataFrame):
 
         if df.empty:
-
             print("El DataFrame está vacío. No se subirán datos.")
-
             return
+
+        allowed_columns = [
+            "id",
+            "firstName",
+            "lastName",
+            "maidenName",
+            "age",
+            "gender",
+            "email",
+            "phone",
+            "username",
+            "password",
+            "birthDate",
+            "image",
+            "bloodGroup",
+            "height",
+            "weight",
+            "eyeColor",
+            "ip",
+            "macAddress",
+            "university",
+            "ein",
+            "ssn",
+            "userAgent",
+            "role"
+        ]
+
+        df = df[[col for col in allowed_columns if col in df.columns]]
 
         self.create_dataset_if_not_exists()
 
-        table_ref = (
-            f"{self.project_id}.{self.dataset_id}.{self.table_id}"
-        )
+        table_ref = f"{self.project_id}.{self.dataset_id}.{self.table_id}"
 
         job_config = bigquery.LoadJobConfig(
-
             autodetect=True,
-
             write_disposition="WRITE_TRUNCATE"
         )
 
@@ -63,6 +85,4 @@ class bq_loader:
 
         job.result()
 
-        print(
-            f"Datos subidos correctamente a BigQuery: {table_ref}"
-        )
+        print(f"Datos subidos correctamente a BigQuery: {table_ref}")
